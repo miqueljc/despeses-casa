@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Despeses de casa</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f5b3a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Despeses">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Mateix disseny que «Plats i compra» i «Tasques de casa». */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a14);--card:light-dark(#f4f7f3,#18261d);--ink:light-dark(#14201a,#eef3ee);--mute:light-dark(#5c6b62,#9fb2a6);--line:light-dark(#dfe7e0,#2a3b30);--g:#1f5b3a;--g2:light-dark(#1f5b3a,#7fcf9d);--gi:#fff;--t:#e2492f;--ti:#fff;--m:#f2b632;--late:light-dark(#b93a22,#ff8f78);--ok:light-dark(#1d7a43,#7fcf9d);--soft:color-mix(in srgb,var(--g2) 15%,var(--bg));--sh:0 1px 2px light-dark(rgba(20,32,26,.06),rgba(0,0,0,.35)),0 4px 14px light-dark(rgba(20,32,26,.07),rgba(0,0,0,.25))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;padding:6px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);width:100%}
+input:focus{border-color:var(--g2);outline:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--g);color:var(--gi);padding:calc(env(safe-area-inset-top) + 10px) 0 10px}
+header .wrap{display:flex;align-items:center;gap:10px}
+header .hd{flex:1}header h1{font-size:21px}
+#sync{font-size:13px;opacity:.85;margin-top:2px}#sync:empty{display:none}
+#optb{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:color-mix(in srgb,var(--gi) 16%,transparent);color:var(--gi);display:grid;place-items:center}
+#optb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#demo{background:color-mix(in srgb,var(--m) 26%,var(--bg));position:sticky;top:0;z-index:4}
+#demo .wrap{display:flex;align-items:center;gap:10px;padding-block:6px;font-size:13.5px}
+#demo span{flex:1}
+</style>
+<header><div class="wrap"><div class="hd"><h1 id="ttl">Resum</h1><div id="sync"></div></div><button id="optb" aria-label="Opcions"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div></header>
+<div id="demo" hidden><div class="wrap"><span><b>Dades d'exemple.</b> Els canvis no es desen.</span><button class="btn" id="demox">Comença amb les meves</button></div></div>
+
+<style>
+main{padding:12px 0 calc(92px + env(safe-area-inset-bottom))}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--g);color:var(--gi);font-weight:700}
+.btn.ghost{background:transparent;color:var(--g2);border:1.5px solid var(--line)}
+.btn.warn{background:var(--t);color:var(--ti);border-color:var(--t)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin:8px 2px}
+.lnk{background:none;border:0;color:var(--g2);font-weight:700;font-size:14px;min-height:44px;padding:0 6px}
+.x{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;font-size:20px;color:var(--mute)}
+.empty{padding:22px 16px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px;margin-bottom:12px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}.empty .btn{margin-top:12px}
+.pc{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+.pc>h3{font-size:16px;padding:13px 14px 8px;display:flex;align-items:baseline;gap:8px}
+.pc>h3 span{margin-left:auto;font:500 13px "DM Sans",sans-serif;color:var(--mute);white-space:nowrap}
+.pc>.note{padding:0 14px 12px;margin:0}
+.mh{display:flex;align-items:center;gap:2px;margin:-4px 0 6px}
+.mh h2{font-size:18px;flex:1;padding-left:2px}.mh h2::first-letter{text-transform:uppercase}
+.mh .ar{width:44px;height:44px;border:0;background:none;color:var(--g2);display:grid;place-items:center;border-radius:12px}
+.mh .ar:disabled{opacity:.3}
+.mh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dico{flex:none;width:34px;height:34px;padding:6px;border-radius:50%;background:color-mix(in srgb,var(--k,var(--g2)) 17%,var(--bg));fill:none;stroke:color-mix(in srgb,var(--k,var(--g2)) 80%,var(--ink));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dico.multi{width:44px;height:44px;padding:0;background:none;border-radius:0;stroke-width:2.1;margin:-3px -5px -3px -5px}
+.it{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 14px;min-height:54px}
+.it .nm{flex:1}.it b{display:block;font-weight:500;overflow-wrap:anywhere}
+.it small{display:block;color:var(--mute);font-size:13px}
+.it .v{flex:none;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--late)!important}.dn{color:var(--ok)!important}
+.it .fl{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:700;background:color-mix(in srgb,currentColor 14%,var(--bg))}
+/* resum */
+.tot{padding:14px 14px 4px}
+.tot .big{font:700 40px/1.05 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.tot p{margin:5px 0 0;color:var(--mute);font-size:14px}
+.anys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:142px;padding:6px 8px 0}
+.anys button{border:0;background:none;padding:0 3px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;height:100%;font-size:13px;color:var(--mute);border-radius:10px}
+.anys button.on{background:var(--soft);color:var(--ink);font-weight:700}
+.anys i{display:block;background:var(--g2);opacity:.42}.anys i.a{border-radius:4px 4px 0 0}.anys i.b{opacity:1}
+.anys span{text-align:center;padding:3px 0 5px}
+.lleg{display:flex;gap:16px;font-size:13px;color:var(--mute);padding:8px 14px 12px;flex-wrap:wrap}
+.lleg span{display:flex;align-items:center;gap:6px}.lleg i{width:12px;height:12px;border-radius:3px;background:var(--g2);opacity:.42}.lleg i.b{opacity:1}
+.bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--k)}
+</style>
+<main>
+<section class="view" id="v-res"><div class="wrap"><div class="empty">Carregant les dades…</div></div></section>
+
+<style>
+.add{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:10px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:6px}
+.add .c{grid-column:1/-1}
+.add .f{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px}
+@media(max-width:380px){.add .f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add .f .btn{grid-column:1/-1}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{border:1.5px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 13px;font-size:14px}
+.chips.fila{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px;scrollbar-width:none}.chips.fila button{flex:none}
+.chips button.on{border-color:var(--g);background:var(--g);color:var(--gi);font-weight:700}
+.sec{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mute);padding:10px 14px 5px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}.sec+.it{border-top:0}.sec span::first-letter{text-transform:uppercase}.sec span{display:inline-block}
+</style>
+<section class="view" id="v-des" hidden><div class="wrap">
+  <form class="add" id="fadd" autocomplete="off">
+    <input id="an" placeholder="Què has pagat?" aria-label="Concepte" maxlength="60">
+    <input id="ai" placeholder="Import €" aria-label="Import en euros" inputmode="decimal">
+    <div class="f"><select id="ac" aria-label="Categoria"></select><input id="ad" type="date" aria-label="Data"><button class="btn">Afegeix</button></div>
+  </form>
+  <div id="des"></div>
+</div></section>
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kp div{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:11px 13px;font-size:13px;color:var(--mute)}
+.kp b{display:block;font:700 24px/1.15 Fraunces,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sv .cap{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;padding:12px 14px 6px}
+.sv h3{font-size:16px}.sv .cap>span{flex:1}.sv small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.sv .cap .v{flex:none;text-align:right;font:700 20px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.sv .cap .v small{font:700 13px/1.3 "DM Sans",sans-serif}
+.sv p{margin:0;padding:2px 14px 6px;font-size:14px}
+.peu{display:flex;justify-content:space-between;padding:0 8px 4px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:104px;padding:6px 14px 4px}
+.bars div{flex:1;max-width:56px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:13px;color:var(--mute);text-align:center;gap:2px;white-space:nowrap}
+.bars b{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.bars i{background:var(--g2);opacity:.42;border-radius:4px 4px 0 0;min-height:2px}
+.bars div:last-child{color:var(--ink)}.bars div:last-child b{font-weight:700}.bars div:last-child i{opacity:1}
+</style>
+<section class="view" id="v-reb" hidden><div class="wrap" id="reb"></div></section>
+<section class="view" id="v-sub" hidden><div class="wrap" id="sub"></div></section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;z-index:5}
+nav button{background:none;border:0;padding:0;min-height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:700;color:var(--mute);position:relative}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--g2);background:var(--soft)}
+nav button.on::before{content:"";position:absolute;top:-5px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--g2)}
+nav em{position:absolute;top:2px;left:calc(50% + 5px);background:var(--t);color:var(--ti);font-style:normal;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 5px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#14201a;color:#fff;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;transition:.2s;width:max-content;max-width:calc(100% - 32px);z-index:12;font-size:14px;min-height:44px}
+#toast:has(#tundo[hidden]){padding-right:16px}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.on button{pointer-events:auto}
+#toast button{background:none;border:0;color:var(--m);font-weight:700;min-height:44px;padding:0 10px}
+.ov{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.sheet{animation:shup .28s cubic-bezier(.2,.8,.2,1);background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+@keyframes shup{from{transform:translateY(100%)}to{transform:none}}
+.sh{display:flex;align-items:center;gap:10px}.sh h2{font-size:19px;flex:1;overflow-wrap:anywhere}
+.lb{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}.lb small{font-weight:400;color:var(--mute);font-size:13px;margin-left:4px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sheet .chips{margin:0}.sheet .it{padding-inline:2px}.sheet .bars{padding-inline:0}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;font-size:14px;color:var(--mute);padding:0 4px}
+.seg button[aria-checked=true]{background:var(--soft);color:var(--g2)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button,.sw .cu{width:42px;height:42px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--line);padding:0}
+.sw button.on{box-shadow:0 0 0 2.5px var(--ink)}
+.sw .cu{position:relative;overflow:hidden;background:conic-gradient(#e2492f,#f2b632,#1f8a4c,#2f6fd6,#8a4fd1,#e2492f)}
+.sw .cu input{position:absolute;inset:0;opacity:0;height:100%;min-height:0;padding:0;border:0;cursor:pointer}
+#casaBox{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}
+#casaBox>div{max-width:420px;width:100%}#casaBox h2{font-size:23px;margin-bottom:8px}#casaBox p{color:var(--mute);margin:0 0 14px}
+#casaBox input,#casaBox .btn{width:100%;margin-bottom:8px}#casaBox .err{color:var(--late);font-size:13.5px;min-height:1.3em}
+.prev{background:var(--card);border-radius:12px;padding:10px 12px;margin:14px 0 0;font-size:14px}
+</style>
+<nav>
+  <button data-v="res"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Resum<em id="badge" hidden></em></button>
+  <button data-v="des"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h4"/></svg>Despeses</button>
+  <button data-v="reb"><svg viewBox="0 0 24 24"><path d="M13 3L5.500 13.500H12L11 21l7.500-10.500H12z"/></svg>Rebuts<em id="badge2" hidden></em></button>
+  <button data-v="sub"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0114-4.500L20 9M20 4v5h-5M20 13a8 8 0 01-14 4.500L4 15M4 20v-5h5"/></svg>Subscripcions</button>
+</nav>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Desfés</button></div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script src="app.js"></script>
+<script type="module" src="db.js"></script>
+</body>
+</html>
