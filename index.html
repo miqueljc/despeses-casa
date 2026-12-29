@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Mateix disseny que «Plats i compra» i «Tasques de casa». */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a14);--card:light-dark(#f4f7f3,#18261d);--ink:light-dark(#14201a,#eef3ee);--mute:light-dark(#5c6b62,#9fb2a6);--line:light-dark(#dfe7e0,#2a3b30);--g:#1f5b3a;--g2:light-dark(#1f5b3a,#7fcf9d);--gi:#fff;--t:#e2492f;--ti:#fff;--m:#f2b632;--late:light-dark(#b93a22,#ff8f78);--ok:light-dark(#1d7a43,#7fcf9d);--soft:color-mix(in srgb,var(--g2) 15%,var(--bg));--sh:0 1px 2px light-dark(rgba(20,32,26,.06),rgba(0,0,0,.35)),0 4px 14px light-dark(rgba(20,32,26,.07),rgba(0,0,0,.25))}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a14);--card:light-dark(#f4f7f3,#18261d);--ink:light-dark(#14201a,#eef3ee);--mute:light-dark(#5c6b62,#9fb2a6);--line:light-dark(#dfe7e0,#2a3b30);--dia:light-dark(#9dbdaa,#5f8a72);--g:#1f5b3a;--g2:light-dark(#1f5b3a,#7fcf9d);--gi:#fff;--t:#e2492f;--ti:#fff;--m:#f2b632;--late:light-dark(#b93a22,#ff8f78);--ok:light-dark(#1d7a43,#7fcf9d);--soft:color-mix(in srgb,var(--g2) 15%,var(--bg));--sh:0 1px 2px light-dark(rgba(20,32,26,.06),rgba(0,0,0,.35)),0 4px 14px light-dark(rgba(20,32,26,.07),rgba(0,0,0,.25))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -81,10 +81,10 @@ main{padding:12px 0 calc(92px + env(safe-area-inset-bottom))}
 .anys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:142px;padding:6px 8px 0}
 .anys button{border:0;background:none;padding:0 3px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;height:100%;font-size:13px;color:var(--mute);border-radius:10px}
 .anys button.on{background:var(--soft);color:var(--ink);font-weight:700}
-.anys i{display:block;background:var(--g2);opacity:.42}.anys i.a{border-radius:4px 4px 0 0}.anys i.b{opacity:1}
+.anys i{display:block;min-height:2px}.anys i:first-child{border-radius:4px 4px 0 0}
 .anys span{text-align:center;padding:3px 0 5px}
-.lleg{display:flex;gap:16px;font-size:13px;color:var(--mute);padding:8px 14px 12px;flex-wrap:wrap}
-.lleg span{display:flex;align-items:center;gap:6px}.lleg i{width:12px;height:12px;border-radius:3px;background:var(--g2);opacity:.42}.lleg i.b{opacity:1}
+.lleg{display:flex;gap:6px 16px;font-size:13px;color:var(--mute);padding:8px 14px 12px;flex-wrap:wrap}
+.lleg span{display:flex;align-items:center;gap:6px}.lleg i{width:12px;height:12px;border-radius:3px}.lleg b{color:var(--ink);font-weight:700}
 .bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--k)}
 </style>
@@ -153,6 +153,9 @@ nav em{position:absolute;top:2px;left:calc(50% + 5px);background:var(--t);color:
 .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;font-size:14px;color:var(--mute);padding:0 4px}
 .seg button[aria-checked=true]{background:var(--soft);color:var(--g2)}
+.icb{border:1.5px solid var(--line)!important;border-radius:14px;padding:8px 12px!important}#icv{display:flex}
+.icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:10px}
+.icg button{height:48px;border:2px solid transparent;border-radius:14px;background:none;display:grid;place-items:center;padding:0}.icg button.on{border-color:var(--g2);background:var(--soft)}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button,.sw .cu{width:42px;height:42px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--line);padding:0}
 .sw button.on{box-shadow:0 0 0 2.5px var(--ink)}

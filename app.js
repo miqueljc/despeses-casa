@@ -56,7 +56,7 @@ const ICO={
  fix:'<rect x="4" y="5" width="16" height="15.500" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'};
 const ico=(i,k)=>`<svg class="dico" style="--k:${okc(k)?k:'#1f8a4c'}" viewBox="0 0 24 24" aria-hidden="true">${ICO[i]||ICO.altres}</svg>`;
 const CAT={super:['Supermercat','#1f8a4c'],rest:['Bars i restaurants','#e2492f'],casa:['Casa i llar','#7a5a3a'],trans:['Transport','#2f6fd6'],salut:['Salut','#d1457f'],oci:['Oci i viatges','#8a4fd1'],roba:['Roba','#139a9a'],altres:['Altres','#6d7a72']};
-const TOTC={...CAT,rebut:['Rebuts de casa','#d99a0b'],sub:['Subscripcions','#5b63d3'],fix:['Altres despeses fixes','#4d6b8a']};
+const TOTC={...CAT,rebut:['Rebuts de casa','#d99a0b'],sub:['Subscripcions','#5b63d3'],fix:['Altres despeses fixes','#7b8794']};
 const PISTES=[['super','mercadona|bonpreu|esclat|caprabo|condis|consum|carrefour|lidl|aldi|dia|super|mercat|fruit|carnisser|peixater|forn|pa|ametller|compra'],['rest','restaurant|bar|cafe|sopar|dinar|esmorzar|pizz|glovo|just eat|sushi|hamburgues|vermut'],['trans','benzina|gasoil|gasolina|repsol|cepsa|tren|renfe|bus|metro|tmb|taxi|uber|cabify|parquing|parking|peatge|cotxe|moto|taller|itv'],['salut','farmac|metge|dentista|optica|ulleres|fisio|psicoleg'],['oci','cine|teatre|concert|llibre|joc|hotel|vol|vols|viatge|vacances|museu|entrad|airbnb|booking'],['roba','roba|sabat|zara|decathlon|mango|jaqueta|pantal|uniqlo'],['casa','ikea|leroy|ferreter|moble|electrodomest|bricol|lampist|neteja|jardi']];
 // Parts que pot tenir un servei: nom, color i unitat de consum.
 const PART={llum:['Llum','#d99a0b','kWh'],gas:['Gas','#e2492f','kWh'],aigua:['Aigua','#2f6fd6','m³'],net:['Internet','#8a4fd1',''],mobil:['Mòbil','#139a9a',''],tel:['Telèfon fix','#5b63d3',''],tv:['Televisió','#d1457f',''],calef:['Calefacció','#d0631d','kWh'],comu:['Comunitat','#7a5a3a',''],brossa:['Residus','#1f8a4c',''],rebut:['Altre','#6d7a72','']};
@@ -69,6 +69,38 @@ function icoP(pt){
   return`<svg class="dico multi" viewBox="0 0 48 48" aria-hidden="true">${pt.map((k,i)=>{const a=ini+i*w,[x1,y1]=P(a,R),[x2,y2]=P(a+w,R),[cx,cy]=P(a+w/2,dist),c=PART[k][1];
     return`<g style="--k:${c}"><path d="M24 24L${x1} ${y1}A24 24 0 0 1 ${x2} ${y2}z" style="fill:color-mix(in srgb,var(--k) 22%,var(--bg));stroke:var(--card);stroke-width:2"/><g style="stroke:color-mix(in srgb,var(--k) 80%,var(--ink))" transform="translate(${cx-g/2} ${cy-g/2}) scale(${g/24})">${ICO[k]}</g></g>`}).join('')}</svg>`}
 const icoS=s=>icoP(s.pt);
+// Icones de les subscripcions: nom, dibuix i paraules que la fan proposar sola.
+const ICS={
+ sub:['General',ICO.sub,''],
+ musica:['Música','<path d="M9 17.500V5.500l11-2v12"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="17.500" cy="15.500" r="2.500"/>','spotify|music|tidal|deezer|soundcloud|musica'],
+ video:['Vídeos','<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.200v5.600l5-2.800z"/>','youtube|twitch|vimeo|video|nebula'],
+ pel:['Pel·lícules i sèries','<path d="M4 10h16v9.500H4zM4 10l-.8-3.200L18.600 3l.8 3.200zM8.300 5.600l2.200 3.300M13 4.400l2.200 3.300"/>','netflix|hbo|max|disney|filmin|prime video|amazon prime|movistar plus|apple tv|skyshowtime|pel.?licul|serie|cine|crunchyroll|dazn'],
+ tv:['Televisió','<rect x="3" y="7" width="18" height="12" rx="2.500"/><path d="M8 3l4 4 4-4"/>','televisio|tv|canal|futbol|esport'],
+ ia:['Intel·ligència artificial','<path d="M11 4l1.700 5.300L18 11l-5.300 1.700L11 18l-1.700-5.300L4 11l5.300-1.700zM18.500 15.500v5M16 18h5"/>','claude|chatgpt|openai|gpt|gemini|copilot|midjourney|perplexity|mistral|ia|ai'],
+ clau:['Contrasenyes','<circle cx="8" cy="15.500" r="4.500"/><path d="M11.300 12.200L20 3.500M16 7.500l3 3M13.500 10l2 2"/>','1password|bitwarden|lastpass|dashlane|nordpass|keeper|contraseny|password|contrasen'],
+ seg:['Seguretat i VPN','<path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6zM9 12l2.200 2.200L15.200 10"/>','vpn|proton|antivirus|alarma|securitas|prosegur|seguretat'],
+ menjar:['Menjar a domicili','<path d="M5 8h14l1 12.500H4zM8.500 8V7a3.500 3.500 0 017 0v1M9 12.500a3 3 0 006 0"/>','glovo|uber|just eat|deliveroo|delivery|menjar|hellofresh|sopar'],
+ paquet:['Compres i enviaments','<path d="M12 3l8 4.200v9.600L12 21l-8-4.200V7.200zM4 7.200l8 4.300 8-4.300M12 11.500V21M8 5.100l8 4.300"/>','amazon|aliexpress|enviament|paquet|compr'],
+ nuvol:['Núvol','<path d="M7 18.500a4.500 4.500 0 01-.5-9A6 6 0 0118 10.500a4 4 0 01-.5 8z"/>','icloud|drive|dropbox|google one|onedrive|nuvol|emmagatz|backup'],
+ programa:['Programes','<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="M3 9h18M8.500 12.500L6.500 14.500l2 2M13 12.500l2 2-2 2"/>','adobe|office|microsoft|notion|github|canva|figma|programa|software|app'],
+ joc:['Jocs','<path d="M7.500 8h9a5 5 0 014.700 6.500c-.8 3-3.700 3.300-5.200 1.500H8c-1.500 1.800-4.400 1.500-5.200-1.500A5 5 0 017.500 8zM8 10.500v3M6.500 12h3M15.500 11h.1M17.500 13h.1"/>','xbox|playstation|psn|nintendo|steam|game|joc|geforce|riot'],
+ gimnas:['Gimnàs i esport','<path d="M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/>','gimn|gym|fit|piscina|strava|ioga|yoga|pilates|padel'],
+ llibre:['Llibres','<path d="M12 6.500C10 4.800 7 4.500 3.500 5v13.500c3.500-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5C17 4.500 14 4.800 12 6.500zM12 6.500V20"/>','kindle|audible|storytel|llibre|nextory|biblio'],
+ diari:['Premsa','<path d="M4 5h13v14.500H6a2 2 0 01-2-2zM17 9h3v8.500a2 2 0 01-2 2M7.500 9h6M7.500 12.500h6M7.500 16h3.500"/>','diari|revista|premsa|news|el pais|vanguardia|ara|periodic'],
+ curs:['Formació','<path d="M12 5L2.500 9.500 12 14l9.500-4.500zM6.500 11.500V16c1.500 1.700 3.300 2.500 5.500 2.500s4-.8 5.500-2.500v-4.500M21.500 9.500v5"/>','duolingo|curs|escola|udemy|coursera|academia|colegi|idiom|angles'],
+ mobil:['Telèfon i internet',ICO.mobil,'mobil|telefon|fibra|internet|sim|orange|vodafone|movistar|digi'],
+ asse:['Assegurances','<path d="M12 4v1.500M3.500 13a8.500 8.500 0 0117 0c-1-1.200-2-1.600-2.900-1.600S15.800 12 14.900 13c-.9-1-1.900-1.600-2.900-1.600S10 12 9.100 13c-.9-1-1.800-1.600-2.700-1.600S4.500 11.800 3.500 13zM12 11.500V18a2 2 0 01-4 0"/>','asseg|seguro|mapfre|mutua|dkv|adeslas|sanitas|axa|allianz'],
+ casa:['Habitatge',ICO.casa,'lloguer|hipoteca|comunitat|pis|casa|ibi'],
+ cotxe:['Transport',ICO.trans,'cotxe|moto|bici|parquing|parking|tren|bus|metro|renting|bicing'],
+ salut:['Salut',ICO.salut,'salut|metge|dentista|psico|farma|lentilles'],
+ mascota:['Mascotes','<path d="M12 12c-2.500 0-5 2.700-5 5.200 0 3 3 2.200 5 2.200s5 .8 5-2.200c0-2.500-2.500-5.200-5-5.200z"/><circle cx="5.500" cy="11" r="1.600"/><circle cx="9.300" cy="6.500" r="1.700"/><circle cx="14.700" cy="6.500" r="1.700"/><circle cx="18.500" cy="11" r="1.600"/>','gat|gos|mascota|veterin|pinso'],
+ banc:['Banc i targetes','<rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="M3 10h18M7 14.500h4"/>','banc|targeta|revolut|n26|prestec|credit'],
+ donacio:['Donacions','<path d="M12 11.500S7 8.700 7 5.900A2.600 2.600 0 0112 4.700a2.600 2.600 0 015 1.200c0 2.800-5 5.600-5 5.600zM3 15h4l4 1.500h3.500a1.500 1.500 0 010 3H10M7 21.500h7l6.500-4a1.500 1.500 0 00-2-2.200l-3.500 2"/>','donaci|ong|creu roja|unicef|patreon|quota|soci'],
+ fix:['Despesa fixa',ICO.fix,'']};
+const endevinaS=(n,tp)=>{const q=norm(n);return(Object.entries(ICS).find(([,v])=>v[2]&&new RegExp('\\b('+v[2]+')').test(q)&&(v[2].split('|').some(w=>w.length>3&&new RegExp('\\b'+w).test(q))||v[2].split('|').some(w=>w.length<=3&&new RegExp('\\b'+w+'\\b').test(q))))||[tp==='fix'?'fix':'sub'])[0]};
+const icSub=s=>ICS[s.ic]?s.ic:endevinaS(s.n,s.tp);
+const PK=['#5b63d3','#d1457f','#139a9a','#e2492f','#1f8a4c','#8a4fd1','#d99a0b','#2f6fd6'];
+const icoSub=s=>`<svg class="dico" style="--k:${okc(s.k)?s.k:PK[0]}" viewBox="0 0 24 24" aria-hidden="true">${ICS[icSub(s)][1]}</svg>`;
 const PERS=[[1,'Cada mes','al mes'],[2,'Cada 2 mesos','cada 2 mesos'],[3,'Cada 3 mesos','cada 3 mesos'],[6,'Cada 6 mesos','cada 6 mesos'],[12,'Cada any',"l'any"]];
 const perT=p=>(PERS.find(x=>x[0]===+p)||PERS[0])[2];
 
@@ -217,17 +249,20 @@ function rRes(){
     :Math.abs(dif)<1?`Igual que ${elM(ant)}${ara?' a aquestes altures':''}.`
     :`<b class="${dif>0?'up':'dn'}">${eur0(Math.abs(dif))} ${dif>0?'més':'menys'}</b> que ${elM(ant)}${ara?' a aquestes altures del mes':''}.`;
   const fi=mesAra(),ini=mesMes(fi,-11),base=mes<ini?mesMes(mes,0):ini,ms=[...Array(12)].map((_,i)=>mesMes(base,i));
-  const V=ms.map(k=>{const x=delMes(k),f=total(x.filter(y=>y.t!=='d'));return[k,f,total(x)-f]}),mx=Math.max(1,...V.map(v=>v[1]+v[2]));
+  // De baix a dalt: rebuts, subscripcions, altres fixes i dia a dia.
+  const SEG=[['Rebuts',TOTC.rebut[1],x=>x.c==='rebut'],['Subscripcions',TOTC.sub[1],x=>x.c==='sub'],['Altres fixes',TOTC.fix[1],x=>x.c==='fix'],['Dia a dia','var(--dia)',x=>x.t==='d']];
+  const V=ms.map(k=>{const x=delMes(k);return[k,SEG.map(q=>total(x.filter(q[2])))]}),mx=Math.max(1,...V.map(v=>suma(v[1]))),ara4=SEG.map(q=>total(M.filter(q[2])));
   const av=avisos(mes),g=Object.keys(TOTC).map(c=>[c,total(M.filter(x=>x.c===c))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),gm=g.length?g[0][1]:1;
   el.innerHTML=capMes()+`<section class="pc"><div class="tot"><div class="big">${eur(tt)}</div><p>${cmp}</p></div>
-  <div class="anys">${V.map(([k,f,v])=>`<button data-mes="${k}" class="${k===mes?'on':''}" ${k>fi?'disabled':''} aria-label="${nomM(k)} ${k.slice(0,4)}: ${eur0(f+v)}" title="${nomM(k)} ${k.slice(0,4)}: ${eur0(f+v)}">${v?`<i class="a" style="height:${v/mx*78}%"></i>`:''}${f?`<i class="b" style="height:${f/mx*78}%"></i>`:''}<span>${nomM(k)[0].toUpperCase()}</span></button>`).join('')}</div>
-  <div class="lleg"><span><i></i>Dia a dia: ${eur0(total(M.filter(x=>x.t==='d')))}</span><span><i class="b"></i>Fixes: ${eur0(total(M.filter(x=>x.t!=='d')))}</span></div>
+  <div class="anys">${V.map(([k,q])=>{const t=`${nomM(k)} ${k.slice(0,4)}: ${eur0(suma(q))}`+(suma(q)?` (${SEG.map((g,i)=>q[i]?`${g[0].toLowerCase()} ${eur0(q[i])}`:'').filter(Boolean).join(', ')})`:'');
+    return`<button data-mes="${k}" class="${k===mes?'on':''}" ${k>fi?'disabled':''} aria-label="${t}" title="${t}">${SEG.map((g,i)=>q[i]?`<i style="height:${q[i]/mx*78}%;background:${g[1]}"></i>`:'').reverse().join('')}<span>${nomM(k)[0].toUpperCase()}</span></button>`}).join('')}</div>
+  <div class="lleg">${SEG.map((g,i)=>g[0]==='Altres fixes'&&!V.some(v=>v[1][i])?'':`<span><i style="background:${g[1]}"></i>${g[0]}: <b>${eur0(ara4[i])}</b></span>`).join('')}</div>
   <p class="note">Els rebuts de més d'un mes estan repartits entre els mesos que cobreixen.${est>=.5?` Inclou ${eur0(est)} estimats de rebuts que encara no han arribat.`:''}</p></section>
   <section class="pc"><h3>Què ha canviat</h3>${ara&&perRevisar().length?`<button class="it" data-v="reb"><span class="fl">!</span><span class="nm"><b>${pl(perRevisar().length,'pagament del banc per revisar','pagaments del banc per revisar')}</b><small>Comprova si ja hi són o apunta'ls.</small></span></button>`:''}${av.length?av.map(a=>`<button class="it" ${a.a}><span class="fl ${a.st}">${a.st==='up'?'↑':a.st==='dn'?'↓':'!'}</span><span class="nm"><b>${e(a.t)}</b><small>${e(a.x)}</small></span></button>`).join(''):`<p class="note">Cap canvi important aquest mes.</p>`}</section>
   ${g.length?`<section class="pc"><h3>On van els diners</h3>${g.map(([c,v])=>`<button class="it" style="--k:${TOTC[c][1]}" data-cat="${c}">${ico(c,TOTC[c][1])}<span class="nm"><b>${TOTC[c][0]}</b><span class="bar"><i style="width:${Math.max(1,v/gm*100)}%"></i></span></span><span class="v">${eur0(v)}<small>${Math.round(v/tt*100)}%</small></span></button>`).join('')}</section>`:'<div class="empty">No hi ha res apuntat aquest mes.</div>'}`;
 }
-function fila(x){const s=x.t==='r'?servei(x.s):null;
-  return`<button class="it" ${x.t==='d'?`data-desp="${e(x.id)}"`:x.est?`data-nour="${e(x.s)}"`:x.t==='r'?`data-ereb="${e(x.id)}"`:`data-subs="${e(x.id)}"`}>${s?icoS(s):ico(x.c,TOTC[x.c][1])}<span class="nm"><b>${e(x.n)}</b><small>${e(x.x||TOTC[x.c][0])}</small></span><span class="v">${x.est?'≈ ':''}${eur(x.p)}</span></button>`}
+function fila(x){const s=x.t==='r'?servei(x.s):null,u=x.t==='s'?S().subs.find(y=>y.id===x.id):null;
+  return`<button class="it" ${x.t==='d'?`data-desp="${e(x.id)}"`:x.est?`data-nour="${e(x.s)}"`:x.t==='r'?`data-ereb="${e(x.id)}"`:`data-subs="${e(x.id)}"`}>${s?icoS(s):u?icoSub(u):ico(x.c,TOTC[x.c][1])}<span class="nm"><b>${e(x.n)}</b><small>${e(x.x||TOTC[x.c][0])}</small></span><span class="v">${x.est?'≈ ':''}${eur(x.p)}</span></button>`}
 function rDes(){
   const T=delMes(mes),M=catF?T.filter(x=>x.c===catF):T,g=new Map();const rp=M.filter(x=>x.rep).sort((a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n,'ca')||(a.est||0)-(b.est||0));M.filter(x=>!x.rep).forEach(x=>{if(!g.has(x.d))g.set(x.d,[]);g.get(x.d).push(x)});
   const cs=Object.keys(TOTC).filter(c=>c===catF||T.some(x=>x.c===c));
@@ -254,7 +289,7 @@ function rReb(){
   +`<div class="lb">Afegeix un servei</div><div class="chips">${no.map(([s])=>`<button data-nour="${e(s.id)}">+ ${e(s.n)}</button>`).join('')}<button data-nous>+ Combinat o un altre</button></div>`;
 }
 function filaSub(s){const h=[...(s.hp||[])].sort((a,b)=>a.d<b.d?-1:1),p=preuA(s,avui()),d=p-(h[0]?h[0].p:p),on=activa(s),f=s.tp==='fix';
-  return`<button class="it" data-subs="${e(s.id)}">${ico(f?'fix':'sub',okc(s.k)?s.k:'#5b63d3')}<span class="nm"><b>${e(s.n)}</b><small>${on?`Proper: ${e((num(proper(s))-avuiN()<300?F1:F2).format(new Date(num(proper(s))*DIA)))}`:`De baixa des del ${e(fd(s.fi))}`}</small>${on&&Math.abs(d)>=.01?`<small class="${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${eur(Math.abs(d))} des del començament</small>`:''}</span><span class="v">${eur(p)}<small>${perT(s.per)}</small></span></button>`}
+  return`<button class="it" data-subs="${e(s.id)}">${icoSub(s)}<span class="nm"><b>${e(s.n)}</b><small>${on?`Proper: ${e((num(proper(s))-avuiN()<300?F1:F2).format(new Date(num(proper(s))*DIA)))}`:`De baixa des del ${e(fd(s.fi))}`}</small>${on&&Math.abs(d)>=.01?`<small class="${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${eur(Math.abs(d))} des del començament</small>`:''}</span><span class="v">${eur(p)}<small>${perT(s.per)}</small></span></button>`}
 function rSub(){
   const T=[...S().subs].sort((a,b)=>mensual(b)-mensual(a)),on=T.filter(activa),su=on.filter(s=>s.tp!=='fix'),fx=on.filter(s=>s.tp==='fix'),off=T.filter(s=>!activa(s)),m=suma(su.map(mensual));
   const sec=(t,a)=>a.length?`<section class="pc"><h3>${t}<span>${eur(suma(a.map(mensual)))} al mes</span></h3>${a.map(filaSub).join('')}</section>`:'';
@@ -325,6 +360,9 @@ const FULLS={
    return cap(s.n)+`${T.length>1?`<div class="lb">Euros al mes, rebut a rebut</div>${barres(T,9)}`:''}<div class="lb">Rebuts</div>${[...T].reverse().slice(0,60).map(r=>{const a=analitza(r);return`<button class="it" data-ereb="${e(r.id)}"><span class="nm"><b>${e(etP(r))}</b><small>${eur(perDia(r))} al dia${txtQ(r,s)?` · ${e(txtQ(r,s))}`:''}</small>${r.nt?`<small>${e(r.nt)}</small>`:''}</span><span class="v">${eur(r.p)}${a?`<small class="${a.st}">${a.v>=0?'↑':'↓'} ${pct(a.v)}</small>`:''}</span></button>`}).join('')}<p class="note">El percentatge compara el cost per dia amb el mateix període de fa un any o, si no hi és, amb els rebuts anteriors. El gas i la calefacció només es comparen amb fa un any.</p><button class="btn" data-nour="${e(o.s)}" style="width:100%">+ Rebut nou</button><button class="btn ghost" data-eserv="${e(o.s)}" style="width:100%;margin-top:8px">Edita el servei</button>`}},
  sub:{html:o=>{const v=S().subs.find(x=>x.id===o.id),h=v?[...v.hp].sort((a,b)=>a.d<b.d?1:-1):[],p=nombre(o.p),cv=v&&p>0&&cent(p)!==preuA(v,avui());
    return cap(o.id?'Edita':'Subscripció o despesa fixa')+`<form>${seg('tp',o.tp,[['sub','Subscripció'],['fix','Altra despesa fixa']],'Tipus')}${camp('n','Nom',o.n,`maxlength="50" placeholder="${o.tp==='fix'?'Lloguer, assegurança…':'Música, sèries, gimnàs…'}"`)}
+  <div class="lb">Icona</div><button type="button" class="it icb" data-obreic aria-expanded="${!!o.obert}"><span id="icv">${icoSub(o)}</span><span class="nm"><b id="icn">${ICS[icSub(o)][0]}</b><small>Toca per canviar la icona i el color</small></span><span aria-hidden="true">${o.obert?'▴':'▾'}</span></button>
+  ${o.obert?`<div class="icg">${Object.entries(ICS).map(([k,v])=>`<button type="button" data-tic="${k}" class="${icSub(o)===k?'on':''}" aria-label="${v[0]}" title="${v[0]}" aria-pressed="${icSub(o)===k}">${icoSub({ic:k,k:o.k})}</button>`).join('')}</div>
+  <div class="sw" style="margin-top:10px">${[...new Set([...PK,...(okc(o.k)?[o.k]:[])])].map((c,i)=>`<button type="button" data-tk="${c}" class="${o.k===c?'on':''}" style="background:${c}" aria-label="Color ${i+1}" aria-pressed="${o.k===c}"></button>`).join('')}<span class="cu"><input type="color" data-tkc value="${okc(o.k)?o.k:PK[0]}" aria-label="Un altre color"></span></div>`:''}
   <div class="dos">${camp('p','Preu €',o.p,'inputmode="decimal"')}${sel('per','Es paga',o.per,PERS)}</div>
   <div id="canvi" ${cv?'':'hidden'}><div class="lb">El preu és diferent</div>${seg('cv',o.cv,[['si','Ha canviat'],['no','Era un error']],'Per què és diferent')}<div id="cvd" ${o.cv==='si'?'':'hidden'}>${camp('cd','Nou preu des del',o.cd,'type="date"')}</div></div>
   ${camp('d','Primer cobrament <small>es compta des d\'aquest dia</small>',o.d,'type="date"')}
@@ -334,8 +372,7 @@ const FULLS={
     let hp=v?v.hp.map(x=>({...x})).sort((a,b)=>a.d<b.d?-1:1):[{d:o.d,p}];
     if(v){if(p!==preuA(v,avui())){if(o.cv==='si'){if(!okd(o.cd))return error('cd','Posa el dia del canvi');hp=hp.filter(x=>x.d<o.cd);hp.push({d:o.cd,p});if(hp.length===1&&o.cd>o.d)hp.unshift({d:o.d,p:v.hp[0].p})}else{let i=0;hp.forEach((x,j)=>{if(x.d<=avui())i=j});hp[i].p=p}}
       if(hp[0].d===v.d)hp[0].d=o.d}
-    const PK=['#5b63d3','#d1457f','#139a9a','#e2492f','#1f8a4c','#8a4fd1','#d99a0b','#2f6fd6'];
-    const u=desa('subs',{...(v||{t:Date.now(),k:PK[S().subs.length%8]}),id:o.id||uid(),n,tp:o.tp,per:+o.per,d:o.d,hp});tanca();toast(`Desat: ${n}`,u)},
+    const u=desa('subs',{...(v||{t:Date.now()}),k:okc(o.k)?o.k:PK[0],...(ICS[o.ic]?{ic:o.ic}:{}),id:o.id||uid(),n,tp:o.tp,per:+o.per,d:o.d,hp});tanca();toast(`Desat: ${n}`,u)},
   del:o=>{const u=treu('subs',o.id);tanca();toast('Esborrada, amb tots els cobraments',u)}},
  link:{html:()=>cap('Enllaç de casa')+`<p class="note">Qui el vegi pot obrir totes les teves dades. No n'enviïs captures.</p>${qr(enllac())}<p class="note" style="text-align:center">Escaneja'l amb la càmera de l'altre mòbil per obrir-hi l'app.</p>
   <label class="lb" for="f-link">Enllaç per guardar</label><input id="f-link" readonly value="${e(enllac())}"><button class="btn" data-copial style="width:100%;margin-top:10px">Copia l'enllaç</button>`},
@@ -350,20 +387,22 @@ const FULLS={
 };
 const editDesp=id=>{const x=S().despeses.find(y=>y.id===id);if(x)obre('desp',{...x,p:dec(x.p)})};
 const editReb=id=>{const x=S().rebuts.find(y=>y.id===id);if(x)obre('reb',{...x,p:dec(x.p),...campsQ(x,servei(x.s))})};
-const editSub=id=>{const x=S().subs.find(y=>y.id===id);if(x)obre('sub',{id,n:x.n,tp:x.tp||'sub',per:x.per,d:x.d,p:dec(preuA(x,avui())),cv:'si',cd:avui()})};
+const editSub=(id,obert=false)=>{const x=S().subs.find(y=>y.id===id);if(x)obre('sub',{id,n:x.n,tp:x.tp||'sub',per:x.per,d:x.d,p:dec(preuA(x,avui())),cv:'si',cd:avui(),ic:x.ic,k:okc(x.k)?x.k:PK[0],obert})};
 const campsQ=(r,s)=>Object.fromEntries(s.us.map(([k])=>[k,consum(r,k,s)]).filter(x=>x[1]).map(([k,q])=>['q_'+k,dec(q)]));
 // La factura sense import més propera a un pagament (es cobra després d'emetre-la).
 const facturaDe=(s,d)=>factPend(s).filter(f=>!d||(f.fins<=d&&num(d)-num(f.fins)<=75))[0];
 function nouReb(s,b=null,f=facturaDe(s,b?b.d:null)){const T=rebutsDe(s),u=T[T.length-1],A=b?num(b.d):avuiN();let de,fins;
   if(f){de=num(f.de);fins=num(f.fins)}else if(u){de=num(u.fins)+1;fins=Math.min(de+dies(u)-1,A);if(fins<de)fins=de}else{fins=A;de=A-29}
   obre('reb',{s,p:b?dec(b.p):'',...(f?campsQ(f,servei(s)):{}),de:clau(de),fins:clau(fins),d:b?b.d:f&&okd(f.d)?f.d:avui(),...(b?{bk:b.id}:{})})}
-const nouSub=()=>obre('sub',{n:'',p:'',tp:'sub',per:1,d:avui(),cv:'si',cd:avui()});
+const nouSub=()=>obre('sub',{n:'',p:'',tp:'sub',per:1,d:avui(),cv:'si',cd:avui(),k:PK[S().subs.length%8]});
 
 ov.addEventListener('click',ev=>{
   if(ev.target===ov||ev.target.closest('[data-tanca]'))return tanca();
   const b=ev.target.closest('button');if(!b||!full)return;const d=b.dataset,o=full.o;
   if(d.part){const v=nomPt(o.pt),i=o.pt.indexOf(d.part);if(i<0&&o.pt.length>=4)return toast('Fins a 4 serveis per factura');i<0?o.pt.push(d.part):o.pt.splice(i,1);if(!o.n||o.n===v)o.n=nomPt(o.pt);
     pinta();const x=sheet.querySelector(`[data-part="${d.part}"]`);if(x)x.focus({preventScroll:true})}
+  else if('obreic'in d){o.obert=!o.obert;pinta();sheet.querySelector('[data-obreic]').focus({preventScroll:true})}
+  else if(d.tic||d.tk){if(d.tic)o.ic=d.tic;else o.k=d.tk;pinta();sheet.querySelector(d.tic?`[data-tic="${d.tic}"]`:`[data-tk="${d.tk}"]`).focus({preventScroll:true})}
   else if(d.tria){o.s=d.tria;pinta()}
   else if('apunta'in d)nouReb(o.s,S().banc.find(x=>x.id===o.id));
   else if('altre'in d){put('banc',{...S().banc.find(x=>x.id===o.id),dif:true});render();pinta()}
@@ -387,8 +426,10 @@ ov.addEventListener('click',ev=>{
 });
 sheet.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.o){full.o[t.dataset.o]=t.value;viu();
   if(full.t==='reb')sheet.querySelectorAll('[data-dur]').forEach(b=>b.classList.toggle('on',durada(full.o)===+b.dataset.dur));
+  if(full.t==='sub'&&t.dataset.o==='n'&&!ICS[full.o.ic]){$('#icv').innerHTML=icoSub(full.o);$('#icn').textContent=ICS[icSub(full.o)][0]}
   if(full.t==='sub'&&t.dataset.o==='p'){const v=S().subs.find(x=>x.id===full.o.id),p=nombre(t.value);$('#canvi').hidden=!(v&&p>0&&cent(p)!==preuA(v,avui()))}}});
-sheet.addEventListener('change',ev=>{if(ev.target.dataset.cu){setTema(ev.target.dataset.cu,ev.target.value);pinta()}});
+sheet.addEventListener('change',ev=>{if('tkc'in ev.target.dataset&&okc(ev.target.value)){full.o.k=ev.target.value;pinta();return}
+  if(ev.target.dataset.cu){setTema(ev.target.dataset.cu,ev.target.value);pinta()}});
 sheet.addEventListener('submit',ev=>{ev.preventDefault();FULLS[full.t].desa(full.o)});
 document.addEventListener('keydown',ev=>{if(ov.hidden)return;if(ev.key==='Escape')return tanca();
   if(ev.key==='Tab'){const f=[...sheet.querySelectorAll('button,input,select')].filter(x=>x.offsetParent),a=f[0],z=f[f.length-1];if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus()}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus()}}});
@@ -408,7 +449,9 @@ function acc(b){const d=b.dataset;
     else db.xifra.novaBustia().then(n=>{const e=demo;demo=false;put('conf',{id:'bustia',...n});demo=e;obreBustia();return copia(db.xifra.codiBustia(n),'Codi copiat')})}
   else if('exemple'in d){obreDemo();if(!ov.hidden)tanca();view='res';render();scrollTo(0,0)}
 }
-document.querySelector('main').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)acc(b)});
+document.querySelector('main').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(view==='sub'&&b.dataset.subs&&ev.target.closest('.dico'))return editSub(b.dataset.subs,true); // tocar la icona obre directament el canvi d'icona
+  acc(b)});
 $('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)acc(b)});
 $('#optb').onclick=()=>obre('opts');
 $('#demox').onclick=()=>{demo=false;D=null;ls('despeses-exemple','vist');mes=mesAra();catF='';render();scrollTo(0,0)};
