@@ -273,20 +273,20 @@ function rDes(){
 }
 const etP=r=>`${r.de.slice(0,4)===r.fins.slice(0,4)?F1.format(new Date(num(r.de)*DIA)):fd(r.de)} – ${fd(r.fins)}`;
 const barres=(T,n)=>{const V=T.slice(-n),mx=Math.max(...V.map(perDia));return`<div class="bars" role="img" aria-label="Cost mensual equivalent dels últims rebuts">${V.map(r=>`<div title="${e(etP(r))}: ${eur(r.p)}"><b>${Math.round(perDia(r)*365/12)}</b><i style="height:${perDia(r)/mx*62}%"></i>${e(nomM(clau(Math.floor((num(r.de)+num(r.fins))/2)).slice(0,7)).slice(0,3))}</div>`).join('')}</div>`};
-let veuF=false;
+let veuF=false;const obertR=new Set(); // rebuts amb la descripció oberta
 function rReb(){
   const A=avui(),de=sumaM(A,-12),Y=S().rebuts.filter(r=>r.d>de&&r.d<=A),L=serveis().map(s=>[s,rebutsDe(s.id)]),ple=L.filter(x=>x[1].length),no=L.filter(x=>!x[1].length);
   const pr=perRevisar(),fet=banc().length-pr.length,fp=factPend(),cb=S().conf.find(x=>x.id==='banc');
   const fb=pr.length||fet?`<section class="pc"><h3>Pagaments del banc</h3>${pr.map(x=>`<button class="it" data-banc="${e(x.b.id)}">${x.cs.length===1?icoS(x.cs[0]):ico('rebut',TOTC.rebut[1])}<span class="nm"><b>${e(x.b.n)}</b><small class="${x.st==='dubte'?'up':''}">${e(fd(x.b.d))} · ${x.st==='dubte'?`potser ja hi és: ${e(servei(x.ref.s).n)}, ${eur(x.ref.p)}`:"encara no és a l'app"}</small></span><span class="v">${eur(x.p)}</span></button>`).join('')}<p class="note" style="padding-top:8px">${pr.length?'':'Tot apuntat. '}${fet?`${pl(fet,'pagament ja era','pagaments ja eren')} a l'app.`:''}${cb&&cb.r?` Última lectura: ${e(new Date(cb.r).toLocaleDateString('ca-ES',{day:'numeric',month:'short'}))}.`:''}</p></section>`:'';
   const ff=fp.length?`<section class="pc"><h3>Factures sense import<span>${fp.length}</span></h3>${fp.slice(0,veuF?99:3).map(f=>{const v=servei(f.s);return`<button class="it" data-fact="${e(f.id)}">${icoS(v)}<span class="nm"><b>${e(v.n)}</b><small>${e(etP(f))}${txtQ(f,v)?' · '+e(txtQ(f,v)):''}</small></span><span class="v lnk">Posa l'import</span></button>`}).join('')}${fp.length>3&&!veuF?`<div class="peu"><button class="lnk" data-veuf>Mostra-les totes</button></div>`:''}</section>`:'';
-  $('#reb').innerHTML=fb+ff+(ple.length?`<div class="kp"><div><b>${eur0(suma(Y.map(r=>r.p)))}</b>en rebuts els últims 12 mesos</div><div><b>${eur0(suma(ple.map(([,T])=>perDia(T[T.length-1])))*365/12)}</b>al mes, amb els últims rebuts</div></div>`
+  $('#reb').innerHTML=fb+(ple.length?`<div class="kp"><div><b>${eur0(suma(Y.map(r=>r.p)))}</b>en rebuts els últims 12 mesos</div><div><b>${eur0(suma(ple.map(([,T])=>perDia(T[T.length-1])))*365/12)}</b>al mes, amb els últims rebuts</div></div>`
     :'<div class="empty"><b>Encara no hi ha rebuts</b>Tria un servei i apunta l\'import i les dates que surten a la factura.</div>')
   +ple.map(([s,T])=>{const r=T[T.length-1],a=analitza(r);
-    return`<section class="pc sv"><button class="cap" data-serv="${e(s.id)}">${icoS(s)}<span><h3>${e(s.n)}</h3><small>${e(etP(r))}</small></span><span class="v">${eur(r.p)}${a?`<small class="${a.st}">${Math.abs(a.v)<.005?'igual':(a.v>0?'↑ ':'↓ ')+pct(a.v)}</small>`:''}</span></button>
-    ${a?`<p>${a.st?`<b class="${a.st}">${eur0(Math.abs(a.dif))} ${a.v>0?'més':'menys'}</b> del que pagaries al ritme ${a.any?"de fa un any":'dels rebuts anteriors'}. `:`Dins del normal respecte ${a.any?"de fa un any":'dels rebuts anteriors'}. `}${e(a.causa)}${!a.any&&s.us.length?' <span style="color:var(--mute)">Encara no hi ha cap rebut de fa un any: hi pot influir l\'estació.</span>':''}</p>`:`<p style="color:var(--mute)">${T.length>1?'Per comparar-lo cal el mateix període de fa un any, perquè depèn molt de l\'estació.':'Amb un rebut més ja es podrà comparar.'}</p>`}
+    return`<section class="pc sv" data-tog="${e(s.id)}"><button class="cap" aria-expanded="${obertR.has(s.id)}" aria-controls="ds-${e(s.id)}">${icoS(s)}<span><h3>${e(s.n)}</h3><small>${e(etP(r))}</small></span><span class="v">${eur(r.p)}${a?`<small class="${a.st}">${Math.abs(a.v)<.005?'igual':(a.v>0?'↑ ':'↓ ')+pct(a.v)}</small>`:''}</span></button>
+    <div class="desc" id="ds-${e(s.id)}" ${obertR.has(s.id)?'':'hidden'}>${a?`<p>${a.st?`<b class="${a.st}">${eur0(Math.abs(a.dif))} ${a.v>0?'més':'menys'}</b> del que pagaries al ritme ${a.any?"de fa un any":'dels rebuts anteriors'}. `:`Dins del normal respecte ${a.any?"de fa un any":'dels rebuts anteriors'}. `}${e(a.causa)}${!a.any&&s.us.length?' <span style="color:var(--mute)">Encara no hi ha cap rebut de fa un any: hi pot influir l\'estació.</span>':''}</p>`:`<p style="color:var(--mute)">${T.length>1?'Per comparar-lo cal el mateix període de fa un any, perquè depèn molt de l\'estació.':'Amb un rebut més ja es podrà comparar.'}</p>`}</div>
     ${T.length>1?barres(T,7):''}<div class="peu"><button class="lnk" data-serv="${e(s.id)}">Historial</button><button class="lnk" data-nour="${e(s.id)}">+ Rebut nou</button></div></section>`}).join('')
   +(ple.some(x=>x[1].length>1)?'<p class="note">Les barres mostren euros al mes. Així es poden comparar rebuts de períodes diferents.</p>':'')
-  +`<div class="lb">Afegeix un servei</div><div class="chips">${no.map(([s])=>`<button data-nour="${e(s.id)}">+ ${e(s.n)}</button>`).join('')}<button data-nous>+ Combinat o un altre</button></div>`;
+  +`<div class="lb">Afegeix un servei</div><div class="chips">${no.map(([s])=>`<button data-nour="${e(s.id)}">+ ${e(s.n)}</button>`).join('')}<button data-nous>+ Combinat o un altre</button></div>`+ff;
 }
 function filaSub(s){const h=[...(s.hp||[])].sort((a,b)=>a.d<b.d?-1:1),p=preuA(s,avui()),d=p-(h[0]?h[0].p:p),on=activa(s),f=s.tp==='fix';
   return`<button class="it" data-subs="${e(s.id)}">${icoSub(s)}<span class="nm"><b>${e(s.n)}</b><small>${on?`Proper: ${e((num(proper(s))-avuiN()<300?F1:F2).format(new Date(num(proper(s))*DIA)))}`:`De baixa des del ${e(fd(s.fi))}`}</small>${on&&Math.abs(d)>=.01?`<small class="${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${eur(Math.abs(d))} des del començament</small>`:''}</span><span class="v">${eur(p)}<small>${perT(s.per)}</small></span></button>`}
@@ -449,8 +449,10 @@ function acc(b){const d=b.dataset;
     else db.xifra.novaBustia().then(n=>{const e=demo;demo=false;put('conf',{id:'bustia',...n});demo=e;obreBustia();return copia(db.xifra.codiBustia(n),'Codi copiat')})}
   else if('exemple'in d){obreDemo();if(!ov.hidden)tanca();view='res';render();scrollTo(0,0)}
 }
-document.querySelector('main').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
-  if(view==='sub'&&b.dataset.subs&&ev.target.closest('.dico'))return editSub(b.dataset.subs,true); // tocar la icona obre directament el canvi d'icona
+document.querySelector('main').addEventListener('click',ev=>{const b=ev.target.closest('button'),t=ev.target.closest('[data-tog]');
+  if(t&&(!b||b.classList.contains('cap'))){const id=t.dataset.tog,o=!obertR.has(id);o?obertR.add(id):obertR.delete(id);t.querySelector('.desc').hidden=!o;t.querySelector('.cap').setAttribute('aria-expanded',o);return}
+  if(!b)return;
+  if(view==='sub'&&b&&b.dataset.subs&&ev.target.closest('.dico'))return editSub(b.dataset.subs,true); // tocar la icona obre directament el canvi d'icona
   acc(b)});
 $('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)acc(b)});
 $('#optb').onclick=()=>obre('opts');
