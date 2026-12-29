@@ -194,6 +194,8 @@ function avisos(m){
     if(Math.abs(d)<30||(q&&Math.abs(d)/q<Math.max(.25,l))||(d<0&&ara))return;
     o.push({st:d>0?'up':'dn',w:Math.abs(d),t:`${CAT[c][0]}: ${eur0(Math.abs(d))} ${d>0?'més':'menys'}`,x:`${eur0(v)}${ara?' fins avui':''}. La mitjana dels mesos anteriors és de ${eur0(q)}.`,a:`data-cat="${c}"`})});
   o.sort((a,b)=>b.w-a.w);
+  const cb=ara&&S().conf.find(x=>x.id==='banc'),qd=cb&&Math.ceil((Date.parse(cb.fins)-Date.now())/DIA);
+  if(cb&&qd<=14)o.unshift({st:'',w:0,t:qd>0?`El permís de Revolut caduca d'aquí a ${pl(qd,'dia','dies')}`:'El permís de Revolut ha caducat',x:'Renova\'l a GitHub: despeses-lector, Actions, «Autoritza Revolut».',a:'data-v="reb"'});
   if(ara)S().subs.filter(s=>activa(s)&&+s.per>=3).map(s=>[s,proper(s)]).filter(([,k])=>num(k)-avuiN()<=30).sort((a,b)=>a[1]<b[1]?-1:1)
     .forEach(([s,k])=>o.push({st:'',w:0,t:`${s.n} es renova ${k===avui()?'avui':'el '+fd(k)}`,x:`${eur(preuA(s,k))} ${perT(s.per)}.`,a:`data-subs="${e(s.id)}"`}));
   return o;
@@ -210,9 +212,10 @@ function banc(){
   const posa=(x,st,k,ref)=>{us.add(k);x.st=st;x.ref=ref},reb=s.rebuts.filter(r=>okd(r.d));
   B.forEach(x=>{const r=x.b.l&&reb.find(y=>y.id===x.b.l);if(r)posa(x,'fet','r/'+r.id,r)});
   const tria=(x,L)=>L.filter(y=>!us.has(y.k)).sort((a,b)=>prop(a.d,x.b.d)-prop(b.d,x.b.d))[0];
+  const marge=r=>reb.some(y=>y.id!==r.id&&y.s===r.s&&igual(y.p,r.p))?12:45; // si l'import es repeteix cada mes, cal que el dia també quadri
   const seu=(x,r)=>!x.cs.length||x.cs.some(c=>c.id===r.s);
   B.filter(x=>x.st==='nou').forEach(x=>{
-    const L=[...reb.filter(r=>seu(x,r)&&igual(r.p,x.p)&&prop(r.d,x.b.d)<=45).map(r=>({k:'r/'+r.id,d:r.d,o:r})),
+    const L=[...reb.filter(r=>seu(x,r)&&igual(r.p,x.p)&&prop(r.d,x.b.d)<=marge(r)).map(r=>({k:'r/'+r.id,d:r.d,o:r})),
       ...s.subs.flatMap(u=>cobraments(u,clau(num(x.b.d)-5),clau(num(x.b.d)+5)).filter(k=>igual(preuA(u,k),x.p)).map(k=>({k:'s/'+u.id+k,d:k,o:u}))),
       ...s.despeses.filter(d=>okd(d.d)&&igual(d.p,x.p)&&prop(d.d,x.b.d)<=5).map(d=>({k:'d/'+d.id,d:d.d,o:d}))],y=tria(x,L);
     if(y)posa(x,'fet',y.k,y.o)});
@@ -392,7 +395,7 @@ const campsQ=(r,s)=>Object.fromEntries(s.us.map(([k])=>[k,consum(r,k,s)]).filter
 // La factura sense import més propera a un pagament (es cobra després d'emetre-la).
 const facturaDe=(s,d)=>factPend(s).filter(f=>!d||(f.fins<=d&&num(d)-num(f.fins)<=75))[0];
 function nouReb(s,b=null,f=facturaDe(s,b?b.d:null)){const T=rebutsDe(s),u=T[T.length-1],A=b?num(b.d):avuiN();let de,fins;
-  if(f){de=num(f.de);fins=num(f.fins)}else if(u){de=num(u.fins)+1;fins=Math.min(de+dies(u)-1,A);if(fins<de)fins=de}else{fins=A;de=A-29}
+  if(f){de=num(f.de);fins=num(f.fins)}else if(u){de=num(u.fins)+1;const m=durada(u);fins=m?num(fiDur(clau(de),m)):Math.min(de+dies(u)-1,A);if(fins<de)fins=de}else{fins=A;de=A-29}
   obre('reb',{s,p:b?dec(b.p):'',...(f?campsQ(f,servei(s)):{}),de:clau(de),fins:clau(fins),d:b?b.d:f&&okd(f.d)?f.d:avui(),...(b?{bk:b.id}:{})})}
 const nouSub=()=>obre('sub',{n:'',p:'',tp:'sub',per:1,d:avui(),cv:'si',cd:avui(),k:PK[S().subs.length%8]});
 
@@ -534,13 +537,14 @@ async function nuvol(){
 const confB=()=>R.conf.find(x=>x.id==='bustia');let bOberta='';
 const net=(k,d)=>{ // no es confia en el que arriba: només es queden camps coneguts i ben formats
   const o={},n=(v,m)=>typeof v==='number'&&isFinite(v)&&v>=0&&v<=m,t=(v,m)=>typeof v==='string'&&v.length<=m;if(!d||typeof d!=='object')return null;
-  if(k==='banc'){if(!okd(d.d)||!n(d.p,1e5)||!d.p||!t(d.n,140))return null;return{d:d.d,p:cent(d.p),n:d.n,t:Date.now()}}
+  if(k==='banc'){if(!okd(d.d)||!n(d.p,1e5)||!d.p||!t(d.n,140))return null;const es=(Array.isArray(d.es)?d.es:[]).filter(x=>t(x,40)).slice(0,4);return{d:d.d,p:cent(d.p),n:d.n,...(es.length?{es}:{}),t:Date.now()}}
   if(!t(d.s,40)||!okd(d.de)||!okd(d.fins)||d.fins<d.de||num(d.fins)-num(d.de)>800)return null;
   Object.assign(o,{s:d.s,de:d.de,fins:d.fins,d:okd(d.d)?d.d:d.fins,t:Date.now()});if(n(d.q,1e6))o.q=d.q;if(t(d.ref,40))o.ref=d.ref;if(t(d.nt,120))o.nt=d.nt;
   if(k==='rebuts'){if(!n(d.p,1e5)||!d.p)return null;o.p=cent(d.p)}return o};
 function obreBustia(){const c=confB();if(!c||!c.adr||bOberta===c.adr)return;bOberta=c.adr;let cua=Promise.resolve();
   db.bustia(c.adr,L=>{cua=cua.then(async()=>{let nous=0;const era=demo;
     for(const m of L){let x=null;try{x=await db.xifra.deBustia(c.jwk,m.id,m)}catch(_){m.treu();continue}
+      if(x&&x.k==='lectura'){const r=Date.parse(x.d&&x.d.r),f=Date.parse(x.d&&x.d.fins),v=R.conf.find(y=>y.id==='banc');if(r&&f&&r<=Date.now()+DIA&&(!v||Date.parse(v.r)<r)){demo=false;put('conf',{id:'banc',r:new Date(r).toISOString(),fins:new Date(f).toISOString()})}m.treu();continue}
       const k=x&&['factures','rebuts','banc'].includes(x.k)?x.k:null,d=k&&/^[\w-]{1,80}$/.test(x.id||'')?net(k,x.d):null;
       const ja=d&&(R[k].some(y=>y.id===x.id)||(k!=='banc'&&[...R.rebuts,...R.factures].some(y=>y.s===d.s&&okd(y.fins)&&prop(y.fins,d.fins)<=5)));
       if(d&&!ja){demo=false;put(k,{id:x.id,...d});nous++}m.treu()}
