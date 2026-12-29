@@ -189,7 +189,7 @@ function avisos(m){
   const o=[],ara=m===mesAra(),l=llindar()/100;
   S().rebuts.filter(r=>String(r.d).slice(0,7)===m&&okd(r.de)&&okd(r.fins)).forEach(r=>{const a=analitza(r);if(!a||!a.st)return;
     o.push({st:a.st,w:Math.abs(a.dif),t:`${servei(r.s).n}: un ${pct(a.v)} ${a.v>0?'més':'menys'}`,x:`${eur(perDia(r))} al dia, contra ${eur(a.p0)} ${a.txt}. ${a.causa}`,a:`data-serv="${e(r.s)}"`,c:'rebut'})});
-  S().subs.forEach(s=>{const h=[...(s.hp||[])].sort((a,b)=>a.d<b.d?-1:1);h.forEach((x,i)=>{if(!i||x.d.slice(0,7)!==m||x.p===h[i-1].p)return;const dif=x.p-h[i-1].p;
+  S().subs.forEach(s=>{const h=[...(s.hp||[])].sort((a,b)=>a.d<b.d?-1:1);h.forEach((x,i)=>{if(!i||x.d.slice(0,7)!==m||x.p===h[i-1].p||h[i-1].e)return;const dif=x.p-h[i-1].p;
     o.push({st:dif>0?'up':'dn',w:Math.abs(dif)*12/(+s.per||1),t:`${s.n}: ${dif>0?'ha pujat':'ha baixat'} ${eur(Math.abs(dif))}`,x:`Ara ${eur(x.p)} ${perT(s.per)}. Són ${eur0(Math.abs(dif)*12/(+s.per||1))} ${dif>0?'més':'menys'} cada any.`,a:`data-subs="${e(s.id)}"`,c:cSub(s)})})});
   Object.keys(CAT).forEach(c=>{const q=mitjanaCat(c,m);if(q===null)return;const v=total(delMes(m).filter(x=>x.c===c)),d=v-q;
     if(Math.abs(d)<30||(q&&Math.abs(d)/q<Math.max(.25,l))||(d<0&&ara))return;
@@ -209,6 +209,10 @@ const prop=(a,b)=>Math.abs(num(a)-num(b)),igual=(a,b)=>Math.abs(a-b)<.005;
 const habs=()=>S().subs.filter(x=>x.tp==='hab'&&okd(x.d));
 // Un cobrament és de l'habitatge si el lector ho diu o si conté el text que s'hi ha posat.
 const esHab=b=>(Array.isArray(b.es)&&b.es.includes('habitatge'))||habs().some(h=>textos(h.mot).some(t=>norm(b.n).includes(t)));
+// Mesos sense informació: s'omplen cap enrere amb un import suposat (conf/hab0), marcat amb e:1.
+const hab0=()=>{const c=S().conf.find(x=>x.id==='hab0');return c&&okd(c.d)&&c.p>0?c:null};
+function omple(h,c){if(!c||!okd(h.d)||h.d.slice(0,7)<=c.d.slice(0,7))return h;let i=0;while(sumaM(h.d,-i).slice(0,7)>c.d.slice(0,7))i++;
+  const d=sumaM(h.d,-i),hp=[...h.hp].sort((a,b)=>a.d<b.d?-1:1);return{...h,d,hp:igual(hp[0].p,c.p)?[{...hp[0],d},...hp.slice(1)]:[{d,p:c.p,e:1},...hp]}}
 let memoB=null;
 // Cada pagament es compara amb el que ja hi ha a l'app. Un apunt només pot correspondre a un pagament.
 function banc(){
@@ -308,7 +312,7 @@ function rReb(){
   +(ple.some(x=>x[1].length>1)?'<p class="note">Les barres mostren euros al mes. Així es poden comparar rebuts de períodes diferents.</p>':'')
   +`<div class="lb">Afegeix un servei</div><div class="chips">${no.map(([s])=>`<button data-nour="${e(s.id)}">+ ${e(s.n)}</button>`).join('')}<button data-nous>+ Combinat o un altre</button></div>`+ff;
 }
-function filaSub(s){const h=[...(s.hp||[])].sort((a,b)=>a.d<b.d?-1:1),p=preuA(s,avui()),d=p-(h[0]?h[0].p:p),on=activa(s),f=s.tp==='fix';
+function filaSub(s){const h=(s.hp||[]).filter(x=>!x.e).sort((a,b)=>a.d<b.d?-1:1),p=preuA(s,avui()),d=p-(h[0]?h[0].p:p),on=activa(s),f=s.tp==='fix';
   return`<button class="it" data-subs="${e(s.id)}">${icoSub(s)}<span class="nm"><b>${e(s.n)}</b><small>${on?`Proper: ${e((num(proper(s))-avuiN()<300?F1:F2).format(new Date(num(proper(s))*DIA)))}`:`De baixa des del ${e(fd(s.fi))}`}</small>${on&&Math.abs(d)>=.01?`<small class="${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${eur(Math.abs(d))} des del començament</small>`:''}</span><span class="v">${eur(p)}<small>${perT(s.per)}</small></span></button>`}
 function rSub(){
   const T=[...S().subs].sort((a,b)=>mensual(b)-mensual(a)),on=T.filter(activa),hb=on.filter(s=>s.tp==='hab'),su=on.filter(s=>cSub(s)==='sub'),fx=on.filter(s=>s.tp==='fix'),off=T.filter(s=>!activa(s)),m=suma(su.map(mensual));
@@ -392,13 +396,13 @@ const FULLS={
   <div id="canvi" ${cv?'':'hidden'}><div class="lb">El preu és diferent</div>${seg('cv',o.cv,[['si','Ha canviat'],['no','Era un error']],'Per què és diferent')}<div id="cvd" ${o.cv==='si'?'':'hidden'}>${camp('cd','Nou preu des del',o.cd,'type="date"')}</div></div>
   ${camp('d','Primer cobrament <small>es compta des d\'aquest dia</small>',o.d,'type="date"')}
   ${hab?camp('mot','Qui ho cobra, tal com surt al banc <small>opcional</small>',o.mot||'','maxlength="120" placeholder="Nom del propietari o del banc"')+'<p class="note">Serveix per reconèixer el pagament de Revolut i avisar-te si canvia l\'import.</p>':''}
-  ${!v&&o.hp&&o.hp.length>1?`<p class="prev">També s'hi posaran els canvis d'import que ja surten al banc: ${o.hp.map(x=>`${eur(x.p)} des del ${e(fd(x.d))}`).join(', ')}</p>`:''}${h.length>1?`<div class="lb">Canvis de preu</div>${h.map(x=>`<div class="it" style="min-height:42px"><span class="nm">Des del ${e(fd(x.d))}</span><span class="v">${eur(x.p)}</span></div>`).join('')}`:''}${peu(o.id)}
+  ${!v&&o.hp&&o.hp.length>1?`<p class="prev">També s'hi posaran els canvis d'import que ja surten al banc: ${o.hp.map(x=>`${eur(x.p)} des del ${e(fd(x.d))}`).join(', ')}</p>`:''}${hab&&!(v&&v.tp==='hab')&&hab0()?`<p class="prev">Els mesos anteriors, des de ${e(elM(hab0().d.slice(0,7)))} de ${hab0().d.slice(0,4)}, s'ompliran amb ${eur(hab0().p)}.</p>`:''}${h.length>1?`<div class="lb">Canvis de preu</div>${h.map(x=>`<div class="it" style="min-height:42px"><span class="nm">Des del ${e(fd(x.d))}${x.e?' <small>Import suposat</small>':''}</span><span class="v">${eur(x.p)}</span></div>`).join('')}`:''}${peu(o.id)}
   ${v?`<button type="button" class="btn ghost" id="fbaixa" style="width:100%;margin-top:8px">${activa(v)?'Marca com a donada de baixa':'Torna a activar des d\'avui'}</button>${activa(v)?'<p class="note">Els cobraments ja fets es mantenen. Això no cancel·la el servei amb l\'empresa.</p>':''}`:''}</form>`},
   desa:o=>{const p=cent(nombre(o.p)),n=o.n.trim(),v=S().subs.find(x=>x.id===o.id);if(!n)return error('n','Posa un nom');if(!(p>0))return error('p','Escriu un preu, per exemple 9,99');if(!okd(o.d))return error('d','Posa el dia del primer cobrament');
     let hp=v?v.hp.map(x=>({...x})).sort((a,b)=>a.d<b.d?-1:1):o.hp&&o.hp[0].d===o.d&&p===o.hp[o.hp.length-1].p?o.hp.map(x=>({...x})):[{d:o.d,p}];
     if(v){if(p!==preuA(v,avui())){if(o.cv==='si'){if(!okd(o.cd))return error('cd','Posa el dia del canvi');hp=hp.filter(x=>x.d<o.cd);hp.push({d:o.cd,p});if(hp.length===1&&o.cd>o.d)hp.unshift({d:o.d,p:v.hp[0].p})}else{let i=0;hp.forEach((x,j)=>{if(x.d<=avui())i=j});hp[i].p=p}}
       if(hp[0].d===v.d)hp[0].d=o.d}
-    const u=desa('subs',{...(v||{t:Date.now()}),k:okc(o.k)?o.k:PK[0],...(ICS[o.ic]?{ic:o.ic}:{}),id:o.id||uid(),n,tp:o.tp,per:+o.per,d:o.d,hp,...(o.tp==='hab'?{mot:(o.mot||'').trim()}:{})});tanca();toast(`Desat: ${n}`,u)},
+    const c0=o.tp==='hab'&&!(v&&v.tp==='hab')?hab0():null,u0=c0?treu('conf','hab0'):null,u1=desa('subs',omple({...(v||{t:Date.now()}),k:okc(o.k)?o.k:PK[0],...(ICS[o.ic]?{ic:o.ic}:{}),id:o.id||uid(),n,tp:o.tp,per:+o.per,d:o.d,hp,...(o.tp==='hab'?{mot:(o.mot||'').trim()}:{})},c0)),u=()=>{u1();if(u0)u0()};tanca();toast(`Desat: ${n}`,u)},
   del:o=>{const u=treu('subs',o.id);tanca();toast('Esborrada, amb tots els cobraments',u)}},
  link:{html:()=>cap('Enllaç de casa')+`<p class="note">Qui el vegi pot obrir totes les teves dades. No n'enviïs captures.</p>${qr(enllac())}<p class="note" style="text-align:center">Escaneja'l amb la càmera de l'altre mòbil per obrir-hi l'app.</p>
   <label class="lb" for="f-link">Enllaç per guardar</label><input id="f-link" readonly value="${e(enllac())}"><button class="btn" data-copial style="width:100%;margin-top:10px">Copia l'enllaç</button>`},
@@ -576,10 +580,11 @@ function obreBustia(){const c=confB();if(!c||!c.adr||bOberta===c.adr)return;bObe
   db.bustia(c.adr,L=>{cua=cua.then(async()=>{let nous=0;const era=demo;
     for(const m of L){let x=null;try{x=await db.xifra.deBustia(c.jwk,m.id,m)}catch(_){m.treu();continue}
       if(x&&x.k==='lectura'){const r=Date.parse(x.d&&x.d.r),f=Date.parse(x.d&&x.d.fins),v=R.conf.find(y=>y.id==='banc');if(r&&f&&r<=Date.now()+DIA&&(!v||Date.parse(v.r)<r)){demo=false;put('conf',{id:'banc',r:new Date(r).toISOString(),fins:new Date(f).toISOString()})}m.treu();continue}
+      if(x&&x.k==='hab0'){const d=x.d&&x.d.d,p=x.d&&x.d.p,h=R.subs.find(y=>y.tp==='hab'&&okd(y.d));if(okd(d)&&d>'2015'&&d<=avui()&&typeof p==='number'&&p>0&&p<1e5){const c={d,p:cent(p)},w=h&&omple(h,c),v=R.conf.find(y=>y.id==='hab0');if(h?w!==h:!(v&&v.d===c.d&&v.p===c.p)){demo=false;if(h)put('subs',w);else put('conf',{id:'hab0',...c});nous++}}m.treu();continue}
       const k=x&&['factures','rebuts','banc'].includes(x.k)?x.k:null,d=k&&/^[\w-]{1,80}$/.test(x.id||'')?net(k,x.d):null;
       const ja=d&&(R[k].some(y=>y.id===x.id)||(k!=='banc'&&[...R.rebuts,...R.factures].some(y=>y.s===d.s&&okd(y.fins)&&prop(y.fins,d.fins)<=5)));
       if(d&&!ja){demo=false;put(k,{id:x.id,...d});nous++}m.treu()}
-    if(nous){render();toast(nous===1?'Ha arribat 1 factura nova':`Han arribat ${nous} dades noves`)}else demo=era})})}
+    if(nous){render();toast(nous===1?'Ha arribat 1 dada nova':`Han arribat ${nous} dades noves`)}else demo=era})})}
 
 /* ---------- còpia de seguretat ---------- */
 function baixaCopia(){const dades=Object.fromEntries(COLS.map(k=>[k,k==='conf'?R[k].filter(x=>x.id!=='bustia'):R[k]]));
