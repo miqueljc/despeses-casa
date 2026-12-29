@@ -60,7 +60,7 @@ const TOTC={...CAT,rebut:['Rebuts de casa','#d99a0b'],sub:['Subscripcions','#5b6
 const PISTES=[['super','mercadona|bonpreu|esclat|caprabo|condis|consum|carrefour|lidl|aldi|dia|super|mercat|fruit|carnisser|peixater|forn|pa|ametller|compra'],['rest','restaurant|bar|cafe|sopar|dinar|esmorzar|pizz|glovo|just eat|sushi|hamburgues|vermut'],['trans','benzina|gasoil|gasolina|repsol|cepsa|tren|renfe|bus|metro|tmb|taxi|uber|cabify|parquing|parking|peatge|cotxe|moto|taller|itv'],['salut','farmac|metge|dentista|optica|ulleres|fisio|psicoleg'],['oci','cine|teatre|concert|llibre|joc|hotel|vol|vols|viatge|vacances|museu|entrad|airbnb|booking'],['roba','roba|sabat|zara|decathlon|mango|jaqueta|pantal|uniqlo'],['casa','ikea|leroy|ferreter|moble|electrodomest|bricol|lampist|neteja|jardi']];
 // Parts que pot tenir un servei: nom, color i unitat de consum.
 const PART={llum:['Llum','#d99a0b','kWh'],gas:['Gas','#e2492f','kWh'],aigua:['Aigua','#2f6fd6','m³'],net:['Internet','#8a4fd1',''],mobil:['Mòbil','#139a9a',''],tel:['Telèfon fix','#5b63d3',''],tv:['Televisió','#d1457f',''],calef:['Calefacció','#d0631d','kWh'],comu:['Comunitat','#7a5a3a',''],brossa:['Residus','#1f8a4c',''],rebut:['Altre','#6d7a72','']};
-const DEFS=[{id:'llum',n:'Llum',pt:['llum']},{id:'gas',n:'Gas',pt:['gas']},{id:'aigua',n:'Aigua',pt:['aigua']},{id:'internet',n:'Internet i mòbil',pt:['net','mobil']}];
+const DEFS=[{id:'llum',n:'Llum',pt:['llum']},{id:'gas',n:'Gas',pt:['gas']},{id:'aigua',n:'Aigua',pt:['aigua']},{id:'internet',n:'Internet',pt:['net']},{id:'mobil',n:'Mòbil',pt:['mobil']}];
 const nomPt=pt=>{const a=pt.map((k,i)=>i?PART[k][0].toLowerCase():PART[k][0]);return a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' i '+a[a.length-1]};
 // Un sector del cercle per servei, i a dins la icona sencera.
 function icoP(pt){
@@ -496,7 +496,7 @@ function obreDemo(){
     if(d%15===4)add('Benzina','trans',rn(42,58));if(d%41===7)add('Farmàcia','salut',rn(8,24));if(d%47===11)add('Roba','roba',rn(30,75));if(d%35===9)add('Cinema','oci',rn(16,28));if(d%62===20)add('Ferreteria','casa',rn(12,44))}
   const sb=(id,n,tp,per,di,hp,k)=>o.subs.push({id:'x'+id,n,tp,per,d:clau(A-di),k,hp:hp.map(([x,p])=>({d:clau(A-x),p}))});
   sb(1,'Sèries i pel·lícules','sub',1,400,[[400,12.99],[10,14.99]],'#e2492f');sb(2,'Música familiar','sub',1,390,[[390,17.99]],'#1f8a4c');sb(3,'Gimnàs','sub',1,380,[[380,34.9]],'#8a4fd1');sb(4,'Emmagatzematge al núvol','sub',12,353,[[353,99.99]],'#2f6fd6');sb(5,'Assegurança de la llar','fix',12,200,[[200,214.5]],'#4d6b8a');
-  o.serveis.push({id:'llum',mot:'endesa'},{id:'gas',mot:'endesa'},{id:'aigua',mot:'aigües'});
+  o.serveis.push({id:'internet',n:'Internet i mòbil',pt:['net','mobil']},{id:'llum',mot:'endesa'},{id:'gas',mot:'endesa'},{id:'aigua',mot:'aigües'});
   const ul=o.rebuts.filter(r=>r.s==='llum').pop(),ua=o.rebuts.filter(r=>r.s==='aigua').pop();
   o.banc.push({id:'b1',n:'Endesa Energía',d:ul.d,p:ul.p},{id:'b2',n:'Aigües de Barcelona',d:ua.d,p:cent(ua.p+1.4)},{id:'b3',n:'Endesa Energía',d:clau(A-1),p:41.2});
   D=o;demo=true;llest=true;mes=mesAra();catF='';
