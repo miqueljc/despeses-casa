@@ -9,7 +9,7 @@ Mateix disseny i mateix projecte de Firebase que «Plats i compra» i «Tasques 
 
 1. Settings → Pages → Deploy from a branch → `main` / root.
 2. Obre l'adreça al mòbil, prem «Crea una casa nova» i afegeix-la a la pantalla d'inici.
-3. Opcions → «Copia l'enllaç» i guarda'l en un gestor de contrasenyes. És l'única clau: si es perd, les dades no es poden recuperar.
+3. Opcions → «Mostra l'enllaç i el codi QR», copia'l i guarda'l en un gestor de contrasenyes. És l'única clau: si es perd, les dades no es poden recuperar.
 
 ## Com es protegeixen les dades
 
@@ -22,5 +22,5 @@ Mateix disseny i mateix projecte de Firebase que «Plats i compra» i «Tasques 
 
 ## Fitxers
 
-`index.html` pantalla i estils · `app.js` l'app · `db.js` connexió amb Firebase · `xifra.js` xifratge · `sw.js` sense connexió · `bustia/envia.mjs` deixa factures a la bústia · `vendor/` Firebase 12.12.0
+`index.html` pantalla i estils · `app.js` l'app · `db.js` connexió amb Firebase · `xifra.js` xifratge · `sw.js` sense connexió · `bustia/envia.mjs` deixa factures a la bústia · `vendor/` Firebase 12.12.0 i qrcode-generator 1.4.4
 Proves del xifratge: `node prova.mjs`

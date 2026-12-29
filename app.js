@@ -337,10 +337,12 @@ const FULLS={
     const PK=['#5b63d3','#d1457f','#139a9a','#e2492f','#1f8a4c','#8a4fd1','#d99a0b','#2f6fd6'];
     const u=desa('subs',{...(v||{t:Date.now(),k:PK[S().subs.length%8]}),id:o.id||uid(),n,tp:o.tp,per:+o.per,d:o.d,hp});tanca();toast(`Desat: ${n}`,u)},
   del:o=>{const u=treu('subs',o.id);tanca();toast('Esborrada, amb tots els cobraments',u)}},
+ link:{html:()=>cap('Enllaç de casa')+`<p class="note">Qui el vegi pot obrir totes les teves dades. No n'enviïs captures.</p>${qr(enllac())}<p class="note" style="text-align:center">Escaneja'l amb la càmera de l'altre mòbil per obrir-hi l'app.</p>
+  <label class="lb" for="f-link">Enllaç per guardar</label><input id="f-link" readonly value="${e(enllac())}"><button class="btn" data-copial style="width:100%;margin-top:10px">Copia l'enllaç</button>`},
  opts:{html:()=>{const as=ls('aspecte')||'auto';return cap('Opcions')+`<div class="lb">Avisa dels canvis als rebuts a partir del</div>${seg('ll',llindar(),[[10,'10%'],[15,'15%'],[25,'25%']],'Llindar dels avisos')}
   <div class="lb">Color principal</div>${sw('p')}<div class="lb">Color d'accent</div>${sw('a')}<div class="lb">Aspecte <small>només en aquest dispositiu</small></div>${seg('asp',as,[['auto','Automàtic'],['light','Clar'],['dark','Fosc']],'Aspecte')}
   <div class="lb">Enllaç de casa</div><p class="note">Obre l'app en un altre mòbil i és l'única clau de les teves dades. Guarda'l en un gestor de contrasenyes: si el perds, no es poden recuperar. No l'enviïs a ningú de fora de casa.</p>
-  <div class="row"><button class="btn" data-enllac>Copia l'enllaç</button></div>
+  <div class="row"><button class="btn" data-enllac>Mostra l'enllaç i el codi QR</button></div>
   <div class="lb">Còpia de seguretat <small>el fitxer no va xifrat</small></div><div class="row"><button class="btn ghost" data-baixa>Baixa una còpia</button><button class="btn ghost" data-restaura>Restaura</button></div>
   <div class="lb">Codi de la bústia</div><p class="note">Serveix perquè arribin factures soles. Qui el té hi pot deixar factures, però no pot veure les teves dades.</p><div class="row"><button class="btn ghost" data-bustia>Copia el codi</button></div>
   <div class="lb">Aquest mòbil</div><button class="btn ghost" id="fsurt">Treu les dades d'aquest mòbil</button>
@@ -401,7 +403,7 @@ function acc(b){const d=b.dataset;
   else if(d.serv)obre('hist',{s:d.serv});else if(d.nour)nouReb(d.nour);else if('nous'in d)obre('serv',{n:'',pt:[]});else if(d.eserv){const x=servei(d.eserv);obre('serv',{id:x.id,n:x.n,pt:[...x.pt],u:x.u||'',mot:x.mot||''})}
   else if(d.banc){const x=banc().find(y=>y.b.id===d.banc);obre('banc',{id:d.banc,s:x&&x.cs.length===1?x.cs[0].id:''})}
   else if(d.fact){const f=S().factures.find(x=>x.id===d.fact);if(f)nouReb(f.s,null,f)}else if('veuf'in d){veuF=true;render()}else if('nousub'in d)nouSub();
-  else if('restaura'in d)triaCopia();else if('baixa'in d)baixaCopia();else if('enllac'in d)copia(enllac(),"Enllaç copiat: guarda'l en un lloc segur");
+  else if('restaura'in d)triaCopia();else if('baixa'in d)baixaCopia();else if('enllac'in d)obre('link');else if('copial'in d)copia(enllac(),"Enllaç copiat: guarda'l en un lloc segur");
   else if('bustia'in d){if(!db||readOnly)return toast('Cal connexió amb el núvol');const c=confB();if(c)copia(db.xifra.codiBustia(c),'Codi copiat');
     else db.xifra.novaBustia().then(n=>{const e=demo;demo=false;put('conf',{id:'bustia',...n});demo=e;obreBustia();return copia(db.xifra.codiBustia(n),'Codi copiat')})}
   else if('exemple'in d){obreDemo();if(!ov.hidden)tanca();view='res';render();scrollTo(0,0)}
@@ -513,7 +515,12 @@ const fitxer=document.createElement('input');fitxer.type='file';fitxer.id='copia
 fitxer.onchange=()=>{const f=fitxer.files[0];if(f)restaura(f).finally(()=>{fitxer.value=''})};
 const triaCopia=()=>fitxer.click();
 const enllac=()=>location.origin+location.pathname+'#casa='+(window.__casa||'');
-const copia=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast("No s'ha pogut copiar"));
+// Alguns navegadors no deixen fer servir el porta-retalls: llavors es prova amb el text seleccionat.
+const copiaVella=t=>{const i=document.createElement('textarea');i.value=t;i.style.cssText='position:fixed;top:0;opacity:0';(ov.hidden?document.body:sheet).appendChild(i);i.focus();i.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}i.remove();return ok};
+const copia=async(t,m)=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){ok=copiaVella(t)}
+  if(!ok&&$('#f-link')){$('#f-link').focus();$('#f-link').select()}toast(ok?m:$('#f-link')?'Prem Ctrl+C per copiar-lo':"No s'ha pogut copiar");return ok};
+const qr=t=>{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
+  return`<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="Codi QR de l'enllaç de casa" style="display:block;width:min(260px,100%);margin:0 auto;border-radius:14px;background:#fff" shape-rendering="crispEdges"><path d="${d}" fill="#000"/></svg>`};
 engega();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let diaVist=avui();document.addEventListener('visibilitychange',()=>{if(document.hidden||diaVist===avui())return;if(mes===diaVist.slice(0,7))mes=mesAra();diaVist=avui();if(!dataMa)$('#ad').value=avui();if(ov.hidden)render()});
