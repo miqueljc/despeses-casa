@@ -509,7 +509,9 @@ async function restaura(f){let j;try{j=JSON.parse(await f.text())}catch(_){retur
   demo=false;D=null;ls('despeses-exemple','vist');let n=0,ja=0;
   for(const k of COLS)for(const x of Array.isArray(j.dades[k])?j.dades[k]:[]){if(!x||typeof x.id!=='string'||!x.id||x.id.length>120||(k==='conf'&&x.id==='bustia'))continue;if(R[k].some(y=>y.id===x.id)){ja++;continue}put(k,x);n++}
   llest=true;if(!ov.hidden)tanca();mes=mesAra();render();toast(`${pl(n,'dada afegida','dades afegides')}${ja?`, ${ja} ja hi eren`:''}`)}
-const triaCopia=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>i.files[0]&&restaura(i.files[0]);i.click()};
+const fitxer=document.createElement('input');fitxer.type='file';fitxer.id='copiaIn';fitxer.hidden=true;fitxer.accept='.json,application/json';document.body.appendChild(fitxer);
+fitxer.onchange=()=>{const f=fitxer.files[0];if(f)restaura(f).finally(()=>{fitxer.value=''})};
+const triaCopia=()=>fitxer.click();
 const enllac=()=>location.origin+location.pathname+'#casa='+(window.__casa||'');
 const copia=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast("No s'ha pogut copiar"));
 engega();
